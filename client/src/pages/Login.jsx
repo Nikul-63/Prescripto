@@ -31,7 +31,7 @@ const Login = () => {
                 }
                 else 
                 {
-                    toast.error(data.message);
+                    toast.error(error.response?.data?.message || error.message);
                 }
             }else 
             {
@@ -44,12 +44,12 @@ const Login = () => {
                 }
                 else 
                 {
-                    toast.error(data.message);
+                    toast.error(error.response?.data?.message || error.response);
                 }
             }
         }catch(error)
         {
-            toast.error(error.message);
+            toast.error(error.response?.data?.message || error.response);
         }
     }
 

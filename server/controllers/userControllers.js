@@ -14,50 +14,72 @@ const registerUser = async (req, res) => {
         const { name, email, password } = req.body;
 
         if (!name || !email || !password) {
-            return res.json({
+            return res.status(400).json({
                 success: false,
-                message: "Missing Details..!"
+                message: "All fields are required..!"
             });
         }
 
+        const normalizedEmail = email.trim().toLowerCase();
+
         // validating email
-        if (!validator.isEmail(email)) {
-            return res.json({
+        if (!validator.isEmail(normalizedEmail)) {
+            return res.status(400).json({
                 success: false,
-                message: "Enter a valid email..!"
+                message: "Please Enter a valid email address..!"
             })
         }
 
         // validating strong password
         if (password.length < 8) {
-            return res.json({
+            return res.status(400).json({
                 success: false,
-                message: 'Enter a strong password..!'
+                message: 'Password Must at least 8 characters long'
             })
         }
+
+        // check if user already exists or not (this will also save un-neccessary bcrypt work)
+        const existingUser = await userModel.findOne({email: normalizedEmail});
+
+        if(existingUser){
+            return res.status(409).json({
+                success: false, 
+                message: "An account with this email already exists. Please log in instead."
+            });
+        };
 
         // hashing user password
         const salt = await bcrypt.genSalt(10);
         const hashedPassword = await bcrypt.hash(password, salt);
         const userData = {
-            name,
-            email,
+            name: name.trim(),
+            email: normalizedEmail,
             password: hashedPassword
         }
 
         const newUser = new userModel(userData);
         const user = await newUser.save();
         const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET);
-        res.json({
+        
+        return res.status(201).json({
             success: true,
             token
         });
     } catch (error) {
         console.log(error);
-        res.json({
+
+        if(error.code === 11000)
+        {
+            return res.status(409).json({
+                success: false, 
+                message: "An account with this email already exists. Please log in instead."
+            });
+        }
+
+        return res.status(500).json({
             success: false,
-            message: error.message
-        })
+            message: "Something went wrong while creating your account. Please try again."
+        });
     }
 }
 
