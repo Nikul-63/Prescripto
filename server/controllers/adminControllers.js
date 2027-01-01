@@ -231,4 +231,47 @@ const adminDashboard = async (req, res) => {
     }
 }
 
-export { addDoctor, loginAdmin, allDoctors, appointmentsAdmin, appointmentCancle, adminDashboard };
+// API to permanently delete a cancelled appointment
+const deleteAppointment = async (req, res) => {
+    try{
+        const { appointmentId } = req.body;
+
+        if(!appointmentId){
+            return res.status(400).json({
+                success: false, 
+                message: "Appointment ID is required."
+            });
+        }
+
+        const appointment = await appointmentModel.findById(appointmentId);
+
+        if(!appointment){
+            return res.status(404).json({
+                success: false, 
+                message: "Appointment not found"
+            });
+        }
+
+        if(!appointment.cancelled){
+            return res.status(400).json({
+                success: false, 
+                message: "Only cancelled appointments can be deleted."
+            });
+        }
+
+        await appointmentModel.findByIdAndDelete(appointmentId);
+
+        return res.status(200).json({
+            success: true, 
+            message: "Appointment deleted permanently."
+        });
+    }catch(error){
+        console.error("Error in deleteAppointment: ", error);
+        return res.status(500).json({
+            success: false, 
+            message: error.message
+        });
+    }
+};
+
+export { addDoctor, loginAdmin, allDoctors, appointmentsAdmin, appointmentCancle, adminDashboard, deleteAppointment };

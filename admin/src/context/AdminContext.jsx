@@ -120,6 +120,24 @@ const AdminContextProvider = (props) => {
         }
     }
 
+    // delete Appointment
+    const deleteAppointment = async(appointmentId) => {
+        try{
+            const { data } = await axios.post(
+                backendUrl + '/api/admin/delete-appointment', { appointmentId }, { headers: { aToken }}
+            );
+
+            if(data.success){
+                toast.success(data.message);
+                getAllAppointments();
+            }else{
+                toast.error(data.message);
+            }
+        }catch(error){
+            toast.error(error.response?.data?.message || error.message);
+        }
+    }
+
     const value = {
         aToken, setAToken,
         backendUrl, 
@@ -130,7 +148,8 @@ const AdminContextProvider = (props) => {
         getAllAppointments, 
         cancelAppointment, 
         getDashData, 
-        dashData
+        dashData,
+        deleteAppointment
     }
 
     return (

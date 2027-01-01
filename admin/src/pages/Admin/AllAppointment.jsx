@@ -4,9 +4,10 @@ import { AdminContext } from '../../context/AdminContext';
 import { useEffect } from 'react';
 import { AppContext } from '../../context/AppContext';
 import { assets } from '../../../../client/src/assets/assets';
+// import { assets2 } from '../../../../admin/src/assets/assets';
 
 const AllAppointment = () => {
-    const { aToken, appointments, getAllAppointments, cancelAppointment} = useContext(AdminContext);
+    const { aToken, appointments, getAllAppointments, cancelAppointment, deleteAppointment} = useContext(AdminContext);
 
     const { calculateAge, slotDateFormat, currency } = useContext(AppContext);
 
@@ -48,8 +49,24 @@ const AllAppointment = () => {
                             <p>{currency}{item.amount}</p>
                             {
                                 item.cancelled
-                                ? <p className='text-red-400 text-xs font-medium'>Cancelled</p>
-                                : <img onClick={() => cancelAppointment(item._id)} className='w-5 cursor-pointer' src={assets.cross_icon} />
+                                ? (
+                                    <div className="flex flex-col items-center gap-2">
+                                        <p className="text-red-400 text-xs font-medium">Cancelled</p>
+                                        <button onClick={() => deleteAppointment(item._id)} className='text-xs text-red-600 border border-red-300 px-2 py-0.5 rounded hover:bg-red-600 hover:text-white transition-all' title='Delete cancelled appointment'>
+                                            Delete
+                                        </button>
+                                    </div>
+                                ): item.isCompleted ? (
+                                    <p className="text-green-500 text-xs font-medium">Completed</p>
+                                ): (
+                                    <img
+                                        onClick={() => cancelAppointment(item._id)}
+                                        className="w-10 cursor-pointer"
+                                        src={assets.cancel_icon}
+                                        alt="Cancel"
+                                    />
+                                )
+
                             }
                         </div>
                     ))

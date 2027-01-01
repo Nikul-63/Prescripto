@@ -16,6 +16,7 @@ import upload_icon from './upload_icon.png'
 import upload_area from './upload_area.png'
 import stripe_logo from './stripe_logo.png'
 import razorpay_logo from './razorpay_logo.png'
+import cancel_icon from './close.svg'
 import doc1 from './doc1.png'
 import doc2 from './doc2.png'
 import doc3 from './doc3.png'
@@ -46,6 +47,7 @@ export const assets = {
     logo,
     chats_icon,
     verified_icon,
+    cancel_icon,
     info_icon,
     profile_pic,
     arrow_icon,
