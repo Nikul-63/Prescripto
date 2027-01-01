@@ -2,14 +2,28 @@ import React from 'react';
 import { assets } from '../assets/assets.js';
 import { useContext } from 'react';
 import { AdminContext } from '../context/AdminContext';
+import { DoctorContext } from '../context/DoctorContext.jsx';
+import { useNavigate } from 'react-router-dom';
 
 const Navbar = () => {
     const {aToken, setAToken} = useContext(AdminContext);
+    const {dToken, setDToken} = useContext(DoctorContext);
+    const navigate = useNavigate();
 
     const logout = () => {
-        aToken && setAToken('');
-        aToken && localStorage.removeItem('aToken');
-    }
+        navigate('/');
+        if(aToken)
+        {
+            setAToken('');
+            localStorage.removeItem('aToken');
+        }
+
+        if(dToken)
+        {
+            setDToken('');
+            localStorage.removeItem('dToken');
+        }
+    };
 
     return (
         <div className='flex justify-between items-center px-4 sm:px-10 py-3 border-b bg-white'>

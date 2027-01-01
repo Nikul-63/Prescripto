@@ -11,13 +11,15 @@ const DoctorContextProvider = (props) => {
     const [dToken, setDToken] = useState(localStorage.getItem('dToken')?localStorage.getItem('dToken'):'');
 
     const [appointments, setAppointments] = useState([]);
-    const [dashData, setDashData] = useState(false);
-    const [profileData, setProfileData ] = useState(false);
+    const [dashData, setDashData] = useState(null);
+    const [profileData, setProfileData ] = useState(null);
+
+    const getAuthHeaders = () => ({ headers: { dtoken: dToken}});
 
     const getAppointments = async () => {
         try
         {
-            const { data } = await axios.get(backendUrl + '/api/doctor/appointments', { headers : {'dtoken' : dToken}});
+            const { data } = await axios.get(backendUrl + '/api/doctor/appointments', getAuthHeaders());
 
             if(data.success)
             {
@@ -29,20 +31,21 @@ const DoctorContextProvider = (props) => {
             }
         }catch(error)
         {
-            console.log(error);
-            toast.error(error.message);
+            console.error(error);
+            toast.error(error.response?.data?.message || error.message);
         }
     }
 
     const completeAppointment = async (appointmentId) => {
         try
         {
-            const { data } = await axios.post(backendUrl + '/api/doctor/complete-appointment', { appointmentId }, {headers : {dToken}});
+            const { data } = await axios.post(`${backendUrl}/api/doctor/complete-appointment`, { appointmentId }, getAuthHeaders());
 
             if(data.success)
             {
                 toast.success(data.message);
                 getAppointments();
+                getDashData();
             }
             else 
             {
@@ -50,36 +53,37 @@ const DoctorContextProvider = (props) => {
             }
         }catch(error)
         {
-            console.log(error);
-            toast.error(error.message);
+            console.error(error);
+            toast.error(error.response?.data?.message || error.message);
         }
     }
 
     const cancleAppointment = async (appointmentId) => {
         try
         {
-            const { data } = await axios.post(backendUrl + '/api/doctor/cancle-appointment', {appointmentId}, { headers : {dToken}});
+            const { data } = await axios.post(`${backendUrl}/api/doctor/cancle-appointment`, {appointmentId}, getAuthHeaders());
 
             if(data.success)
             {
                 toast.success(data.message);
                 getAppointments();
+                getDashData();
             }
             else 
             {
-                toast.error(error.message);
+                toast.error(data.message);
             }
         }catch(error)
         {
-            console.log(error);
-            toast.error(error.message);
+            console.error(error);
+            toast.error(error.response?.data?.message || error.message);
         }
     }
 
     const getDashData = async () => {
         try
         {
-            const { data } = await axios.get(backendUrl + '/api/doctor/dashboard', { headers : {dToken}});
+            const { data } = await axios.get(`${backendUrl}/api/doctor/dashboard`, getAuthHeaders());
 
             if(data.success)
             {
@@ -92,18 +96,22 @@ const DoctorContextProvider = (props) => {
         }catch(error)
         {
             console.log(error);
-            toast.error(error.message);
+            toast.error(error.response?.data?.message || error.message);
         }
     }
 
     const getProfileData = async () => {
         try{
-            const { data } = await axios.get(backendUrl + '/api/doctor/profile', {headers : {dToken}});
+            const { data } = await axios.get(`${backendUrl}/api/doctor/profile`, getAuthHeaders());
 
             if(data.success)
             {
                 setProfileData(data.profileData);
                 console.log(data.profileData);
+            }
+            else
+            {
+                toast.error(data.message);
             }
         }catch(error)
         {

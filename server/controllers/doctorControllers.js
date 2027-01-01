@@ -213,8 +213,15 @@ const doctorDashboard = async (req, res) => {
 // API to get doctor profile for doctor panel
 const doctorProfile = async (req, res) => {
     try{
-        const { docId } = req.body;
+        const docId = req.docId || req.body.docId;
         const profileData = await doctorModel.findById(docId).select('-password');
+
+        if(!profileData){
+            return res.status(404).json({
+                success: false, 
+                message: "Doctor profile not found"
+            });
+        }
 
         res.json({
             success : true, 
@@ -233,7 +240,8 @@ const doctorProfile = async (req, res) => {
 // API to update doctor profile data from doctor panel
 const updateDoctorProfile = async (req, res) => {
     try{
-        const { docId, fees, address, available } = req.body;
+        const { fees, address, available } = req.body;
+        const docId = req.docId || req.body.docId;
 
         await doctorModel.findByIdAndUpdate(docId, {fees, address, available});
 
