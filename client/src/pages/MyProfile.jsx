@@ -4,25 +4,32 @@ import { AppContext } from "../context/AppContext";
 import { assets } from "../assets/assets";
 import axios from "axios";
 import { toast } from 'react-toastify';
+import { useNavigate } from "react-router-dom";
 
 const MyProfile = () => {
     const { userData, setUserData, token, backendUrl, loadUserProfileData } = useContext(AppContext);
 
-    const [isEdit, setIsEdit] = useState(true);
+    const [isEdit, setIsEdit] = useState(false);
     const [image, setImage] = useState(false);
+
+    const navigate = useNavigate();
 
     const updateUserProfileData = async () => {
         try
         {
             const formData = new FormData();
 
-            formData.append('name', userData.name);
-            formData.append('phone', userData.phone);
-            formData.append('address', JSON.stringify(userData.address));
-            formData.append('gender', userData.gender);
-            formData.append('dob', userData.dob);
+            formData.append('name', userData.name || "");
+            formData.append('phone', userData.phone || "");
+            formData.append('address', JSON.stringify(userData.address || { line1: "", line2: ""}));
+            formData.append('gender', userData.gender || "");
+            formData.append('dob', userData.dob || "");
 
-            image && formData.append('image', image);
+            // image && formData.append('image', image);
+
+            if(image){
+                formData.append("image", image);
+            }
 
             const { data } = await axios.post(
                 backendUrl + '/api/user/update-profile', formData, {headers : {token}}
@@ -35,6 +42,8 @@ const MyProfile = () => {
 
                 setIsEdit(false);
                 setImage(false);
+
+                navigate("/");
             }
             else 
             {
@@ -42,7 +51,7 @@ const MyProfile = () => {
             }
         }catch(error)
         {
-            toast.error(error.message);
+            toast.error(error.response?.data?.message || error.message);
             console.log(error);
         }
     }
@@ -59,10 +68,10 @@ const MyProfile = () => {
                         (userData.image || assets.upload_area)
                         } alt='' />
                         {!image  && 
-                            <img className='w-10 absolute bottom-[-10] right-12' src={assets.upload_area} alt='Upload Icon' />
+                            <img className='w-10 absolute bottom-2 right-2' src={assets.upload_area} alt='Upload Icon' />
                         }
                     </div>
-                    <input onChange={(e) => setImage(e.target.files[0])} type='file' id='image' hidden />
+                    <input onChange={(e) => setImage(e.target.files[0])} type='file' id='image' accept="image/*" hidden />
                 </label>
                 : <img className="w-36 rounded" src={userData.image} alt=''/>
             }
@@ -81,7 +90,7 @@ const MyProfile = () => {
                     <p className='font-medium'>Phone: </p>
                     {
                         isEdit
-                        ? <input className="bg-gray-100 max-w-52" type='text' value={userData.phone} onChange={e => setUserData(prev => ({...prev, phone : e.target.value}))} />
+                        ? <input className="bg-gray-100 max-w-52" type='text' value={userData.phone || ""} placeholder="Enter Your Mobile No" onChange={e => setUserData((prev) => ({...prev, phone : e.target.value}))} />
                         : <p className='text-blue-400'>{userData.phone}</p>
                     }
                     <p className="font-medium">Address:</p>
@@ -90,12 +99,12 @@ const MyProfile = () => {
                         ? 
                         <p>
                             <input className="bg-gray-100 mb-2" 
-                            type='text' 
+                            type='text' placeholder="Add Address Line 1"
                             value={userData.address?.line1 || ''}
                             onChange={(e) => setUserData(prev => ({...prev, address : {...prev.address, line1 : e.target.value}}))}/>
                             <br/>
                             <input className="bg-gray-100" 
-                            type='text' 
+                            type='text' placeholder="Add Address Line 2" 
                             value={userData.address?.line2 || ''} 
                             onChange={(e) => setUserData(prev => ({...prev, address : {...prev.address, line2: e.target.value}}))}/>
                         </p>
@@ -114,7 +123,8 @@ const MyProfile = () => {
                     <p className="font-medium">Gender:</p>
                     {
                         isEdit
-                        ? <select className="max-w-20 bg-gray-100" onChange={(e) => setUserData(prev => ({...prev, gender : e.target.value}))} value={userData.gender}>
+                        ? <select className="max-w-20 bg-gray-100" onChange={(e) => setUserData(prev => ({...prev, gender : e.target.value}))} value={userData.gender || ""}>
+                            <option value="">Select</option>
                             <option value='Male'>Male</option>
                             <option value='Female'>Female</option>
                           </select>
@@ -124,7 +134,7 @@ const MyProfile = () => {
                     {
                         isEdit
                         ? <input className='max-w-28 bg-gray-100' type='date'
-                        value={userData.dob}
+                        value={userData.dob === "Not Selected" ? "" : userData.dob ||""}
                         onChange={(e) => setUserData(prev => ({
                             ...prev, dob : e.target.value
                         }))} />
